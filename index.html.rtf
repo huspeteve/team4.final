@@ -1,0 +1,2135 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;\f1\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;\red236\green241\blue247;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c94118\c95686\c97647;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww28600\viewh18000\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs26 \cf0 \cb2 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec3 <!DOCTYPE html>\
+<html lang="vi">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">\
+    <title>WebAR 3D - S\uc0\u259 n Nhi\u7873 u H\u7897 p Th\'ednh B\'ed \u7848 n</title>\
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">\
+    <style>\
+        :root \{\
+            /* Pantone PMS 355C */\
+            --pms-355c: #009639;\
+            --pms-355c-dark: #006b28;\
+            --pms-355c-light: #2ce671;\
+            --accent-gold: #FFD700;\
+            --glass-bg: rgba(255, 255, 255, 0.18);\
+            --glass-border: rgba(255, 255, 255, 0.35);\
+        \}\
+\
+        * \{\
+            box-sizing: border-box;\
+            margin: 0;\
+            padding: 0;\
+            user-select: none;\
+            -webkit-user-select: none;\
+            font-family: 'Montserrat', sans-serif;\
+            touch-action: none;\
+        \}\
+\
+        body, html \{\
+            width: 100%;\
+            height: 100%;\
+            overflow: hidden;\
+            background-color: #07140c;\
+            position: relative;\
+        \}\
+\
+        #camera-feed \{\
+            position: absolute;\
+            top: 0;\
+            left: 0;\
+            width: 100%;\
+            height: 100%;\
+            object-fit: cover;\
+            z-index: 1;\
+            display: none;\
+        \}\
+\
+        body.cam-active #camera-feed \{\
+            display: block;\
+        \}\
+\
+        .ar-fallback-grid \{\
+            position: absolute;\
+            inset: 0;\
+            background:\
+                radial-gradient(circle at 50% 35%, rgba(44, 230, 113, 0.22) 0%, rgba(11, 46, 24, 0.92) 55%, #05110a 100%);\
+            z-index: 0;\
+            transition: opacity 0.35s ease;\
+        \}\
+\
+        .ar-fallback-grid::before \{\
+            content: '';\
+            position: absolute;\
+            inset: 0;\
+            background-image:\
+                linear-gradient(rgba(44, 230, 113, 0.16) 1px, transparent 1px),\
+                linear-gradient(90deg, rgba(44, 230, 113, 0.16) 1px, transparent 1px);\
+            background-size: 42px 42px;\
+        \}\
+\
+        body.cam-active .ar-fallback-grid \{\
+            opacity: 0;\
+            pointer-events: none;\
+        \}\
+\
+        /* ================= KH\'d4NG GIAN 3D TH\uc0\u7920 C TH\u7908  ================= */\
+        #ar-viewport-3d \{\
+            position: absolute;\
+            inset: 0;\
+            z-index: 15;\
+            pointer-events: none;\
+            overflow: hidden;\
+            perspective: 900px;\
+            perspective-origin: 50% 45%;\
+        \}\
+\
+        #gifts-world-3d \{\
+            position: absolute;\
+            inset: 0;\
+            transform-style: preserve-3d;\
+            will-change: transform;\
+        \}\
+\
+        .gift-item-3d \{\
+            position: absolute;\
+            left: 50%;\
+            top: 46%;\
+            transform-style: preserve-3d;\
+            display: flex;\
+            flex-direction: column;\
+            align-items: center;\
+            will-change: transform, opacity, filter;\
+            transition: opacity 0.25s ease;\
+        \}\
+\
+        .gift-item-3d.locked .gift-label \{\
+            border-color: var(--accent-gold);\
+            background: linear-gradient(135deg, #00b344, #007a2e);\
+            box-shadow: 0 0 22px rgba(255, 215, 0, 0.95), 0 6px 18px rgba(0, 0, 0, 0.45);\
+        \}\
+\
+        .gift-item-3d.locked .lock-ring \{\
+            opacity: 1;\
+            transform: scale(1);\
+        \}\
+\
+        .lock-ring \{\
+            position: absolute;\
+            top: 26px;\
+            width: 118px;\
+            height: 118px;\
+            border: 2.5px dashed var(--accent-gold);\
+            border-radius: 50%;\
+            opacity: 0;\
+            transform: scale(0.8);\
+            transition: opacity 0.2s ease, transform 0.2s ease;\
+            animation: spinRing 6s linear infinite;\
+            pointer-events: none;\
+        \}\
+\
+        .gift-label \{\
+            background: linear-gradient(135deg, var(--pms-355c), var(--pms-355c-dark));\
+            color: #ffffff;\
+            font-weight: 800;\
+            font-size: 11px;\
+            padding: 5px 11px;\
+            border-radius: 20px;\
+            border: 2px solid #fff;\
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 15px rgba(0, 150, 57, 0.65);\
+            margin-bottom: 4px;\
+            white-space: nowrap;\
+            text-transform: uppercase;\
+            letter-spacing: 0.4px;\
+            animation: floatText 2.5s ease-in-out infinite;\
+        \}\
+\
+        .distance-tag \{\
+            background: rgba(5, 20, 12, 0.78);\
+            border: 1px solid rgba(44, 230, 113, 0.6);\
+            color: #9efcb9;\
+            font-size: 10px;\
+            font-weight: 800;\
+            padding: 2px 8px;\
+            border-radius: 12px;\
+            margin-bottom: 6px;\
+            letter-spacing: 0.3px;\
+            backdrop-filter: blur(4px);\
+        \}\
+\
+        .gift-box \{\
+            width: 96px;\
+            height: 96px;\
+            position: relative;\
+            animation: floatBox 2.5s ease-in-out infinite;\
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 20px rgba(44, 230, 113, 0.85));\
+        \}\
+\
+        .gift-svg \{\
+            width: 100%;\
+            height: 100%;\
+            overflow: visible;\
+        \}\
+\
+        /* ================= HUD & GEOLOCATION BANNER ================= */\
+        #ar-hud \{\
+            position: absolute;\
+            inset: 0;\
+            z-index: 20;\
+            display: flex;\
+            flex-direction: column;\
+            justify-content: space-between;\
+            padding: 14px 14px 20px;\
+            pointer-events: none;\
+        \}\
+\
+        .hud-top-stack \{\
+            display: flex;\
+            flex-direction: column;\
+            gap: 8px;\
+            align-items: stretch;\
+        \}\
+\
+        .top-bar \{\
+            display: flex;\
+            justify-content: space-between;\
+            align-items: center;\
+            gap: 6px;\
+            background: var(--glass-bg);\
+            backdrop-filter: blur(12px);\
+            -webkit-backdrop-filter: blur(12px);\
+            border: 1px solid var(--glass-border);\
+            padding: 9px 12px;\
+            border-radius: 50px;\
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);\
+            pointer-events: auto;\
+        \}\
+\
+        .brand-badge \{\
+            display: flex;\
+            align-items: center;\
+            gap: 6px;\
+            color: #fff;\
+            font-weight: 800;\
+            font-size: 12px;\
+            letter-spacing: 0.4px;\
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);\
+            white-space: nowrap;\
+        \}\
+\
+        .live-dot \{\
+            width: 9px;\
+            height: 9px;\
+            background-color: var(--pms-355c-light);\
+            border-radius: 50%;\
+            box-shadow: 0 0 10px var(--pms-355c-light);\
+            animation: pulseDot 1.5s infinite;\
+            flex-shrink: 0;\
+        \}\
+\
+        .radar-right \{\
+            display: flex;\
+            align-items: center;\
+            gap: 5px;\
+            flex-wrap: nowrap;\
+        \}\
+\
+        .hud-btn \{\
+            background: rgba(255, 255, 255, 0.22);\
+            border: 1px solid rgba(255, 255, 255, 0.45);\
+            color: #fff;\
+            font-size: 11px;\
+            font-weight: 800;\
+            padding: 5px 9px;\
+            border-radius: 20px;\
+            cursor: pointer;\
+            white-space: nowrap;\
+        \}\
+\
+        .hud-btn.active \{\
+            background: var(--pms-355c);\
+            border-color: #fff;\
+        \}\
+\
+        .count-pill \{\
+            color: #072913;\
+            font-size: 11px;\
+            font-weight: 900;\
+            background: var(--accent-gold);\
+            padding: 5px 9px;\
+            border-radius: 20px;\
+            white-space: nowrap;\
+        \}\
+\
+        /* Thanh hi\uc0\u7875 n th\u7883  v\u7883  tr\'ed ng\u432 \u7901 i d\'f9ng */\
+        .location-bar \{\
+            align-self: center;\
+            display: flex;\
+            align-items: center;\
+            justify-content: space-between;\
+            gap: 8px;\
+            width: 100%;\
+            max-width: 540px;\
+            background: rgba(6, 26, 14, 0.72);\
+            border: 1px solid rgba(44, 230, 113, 0.45);\
+            color: #ecfdf5;\
+            font-size: 11.5px;\
+            font-weight: 700;\
+            padding: 7px 12px;\
+            border-radius: 18px;\
+            backdrop-filter: blur(10px);\
+            -webkit-backdrop-filter: blur(10px);\
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);\
+            pointer-events: auto;\
+        \}\
+\
+        .location-text \{\
+            display: flex;\
+            align-items: center;\
+            gap: 6px;\
+            overflow: hidden;\
+            text-overflow: ellipsis;\
+            white-space: nowrap;\
+        \}\
+\
+        .location-text span#user-location-label \{\
+            overflow: hidden;\
+            text-overflow: ellipsis;\
+            white-space: nowrap;\
+        \}\
+\
+        .loc-actions \{\
+            display: flex;\
+            align-items: center;\
+            gap: 5px;\
+            flex-shrink: 0;\
+        \}\
+\
+        .loc-mini-btn \{\
+            background: rgba(44, 230, 113, 0.2);\
+            border: 1px solid rgba(44, 230, 113, 0.55);\
+            color: #fff;\
+            font-size: 10px;\
+            font-weight: 800;\
+            padding: 3px 8px;\
+            border-radius: 12px;\
+            cursor: pointer;\
+        \}\
+\
+        .status-banner \{\
+            align-self: center;\
+            background: rgba(0, 0, 0, 0.48);\
+            border: 1px solid rgba(255, 255, 255, 0.2);\
+            color: #fff;\
+            font-size: 11.5px;\
+            font-weight: 700;\
+            padding: 6px 14px;\
+            border-radius: 20px;\
+            backdrop-filter: blur(8px);\
+            -webkit-backdrop-filter: blur(8px);\
+            text-align: center;\
+            max-width: 92%;\
+        \}\
+\
+        .edge-indicator \{\
+            position: absolute;\
+            top: 50%;\
+            transform: translateY(-50%);\
+            z-index: 18;\
+            background: rgba(0, 150, 57, 0.92);\
+            border: 1.5px solid #fff;\
+            color: #fff;\
+            font-size: 11px;\
+            font-weight: 800;\
+            padding: 7px 12px;\
+            border-radius: 20px;\
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);\
+            display: none;\
+            align-items: center;\
+            gap: 5px;\
+            backdrop-filter: blur(6px);\
+        \}\
+\
+        .edge-indicator.left \{ left: 12px; \}\
+        .edge-indicator.right \{ right: 12px; \}\
+        .edge-indicator.visible \{ display: flex; \}\
+\
+        .throw-zone \{\
+            position: relative;\
+            width: 100%;\
+            height: 220px;\
+            display: flex;\
+            flex-direction: column;\
+            align-items: center;\
+            justify-content: flex-end;\
+            pointer-events: auto;\
+        \}\
+\
+        .swipe-hint \{\
+            color: #fff;\
+            font-size: 12.5px;\
+            font-weight: 600;\
+            text-shadow: 0 2px 8px rgba(0,0,0,0.85);\
+            margin-bottom: 104px;\
+            display: flex;\
+            align-items: center;\
+            gap: 6px;\
+            animation: bounceHint 1.5s infinite;\
+            pointer-events: none;\
+            text-align: center;\
+        \}\
+\
+        #ball-shadow \{\
+            position: absolute;\
+            bottom: 4px;\
+            left: 50%;\
+            width: 68px;\
+            height: 16px;\
+            margin-left: -34px;\
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 72%);\
+            border-radius: 50%;\
+            pointer-events: none;\
+            z-index: 23;\
+            will-change: transform, opacity;\
+        \}\
+\
+        #catcher-ball \{\
+            position: absolute;\
+            bottom: 10px;\
+            left: 50%;\
+            width: 82px;\
+            height: 82px;\
+            margin-left: -41px;\
+            border-radius: 50%;\
+            background: linear-gradient(180deg, var(--pms-355c) 0%, var(--pms-355c) 46%, #1a1a1a 46%, #1a1a1a 54%, #ffffff 54%, #e6e6e6 100%);\
+            border: 4px solid #ffffff;\
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52), inset 0 -5px 12px rgba(0,0,0,0.22);\
+            cursor: grab;\
+            z-index: 25;\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            touch-action: none;\
+            will-change: transform, opacity;\
+        \}\
+\
+        #catcher-ball::before \{\
+            content: '';\
+            position: absolute;\
+            inset: -14px;\
+            border-radius: 50%;\
+        \}\
+\
+        #catcher-ball::after \{\
+            content: '';\
+            width: 24px;\
+            height: 24px;\
+            background: #fff;\
+            border: 4px solid #1a1a1a;\
+            border-radius: 50%;\
+            box-shadow: 0 0 10px var(--pms-355c-light);\
+        \}\
+\
+        #fx-canvas \{\
+            position: absolute;\
+            inset: 0;\
+            width: 100%;\
+            height: 100%;\
+            pointer-events: none;\
+            z-index: 30;\
+        \}\
+\
+        /* ================= MODAL VOUCHER & TH\uc0\u7900 I H\u7840 N ================= */\
+        .overlay-modal \{\
+            position: absolute;\
+            inset: 0;\
+            z-index: 40;\
+            background: rgba(0, 0, 0, 0.78);\
+            backdrop-filter: blur(8px);\
+            -webkit-backdrop-filter: blur(8px);\
+            display: none;\
+            align-items: center;\
+            justify-content: center;\
+            padding: 20px;\
+            opacity: 0;\
+            transition: opacity 0.3s ease;\
+        \}\
+\
+        .overlay-modal.show \{\
+            display: flex;\
+            opacity: 1;\
+        \}\
+\
+        .voucher-card \{\
+            background: #ffffff;\
+            width: 100%;\
+            max-width: 360px;\
+            border-radius: 28px;\
+            overflow: hidden;\
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);\
+            text-align: center;\
+            transform: scale(0.85);\
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);\
+        \}\
+\
+        .overlay-modal.show .voucher-card \{\
+            transform: scale(1);\
+        \}\
+\
+        .voucher-header \{\
+            background: linear-gradient(135deg, var(--pms-355c), var(--pms-355c-dark));\
+            padding: 24px 20px 20px;\
+            color: #fff;\
+            position: relative;\
+        \}\
+\
+        .voucher-header h2 \{\
+            font-size: 21px;\
+            font-weight: 900;\
+            margin-bottom: 6px;\
+        \}\
+\
+        .voucher-header p \{\
+            font-size: 12.5px;\
+            opacity: 0.92;\
+        \}\
+\
+        .voucher-body \{\
+            padding: 20px;\
+            position: relative;\
+        \}\
+\
+        .voucher-divider \{\
+            position: relative;\
+            height: 2px;\
+            border-top: 2px dashed #d1d5db;\
+            margin: 0 -20px 16px;\
+        \}\
+\
+        .voucher-divider::before,\
+        .voucher-divider::after \{\
+            content: '';\
+            position: absolute;\
+            top: -12px;\
+            width: 24px;\
+            height: 24px;\
+            background: rgba(0, 0, 0, 0.78);\
+            border-radius: 50%;\
+        \}\
+\
+        .voucher-divider::before \{ left: -12px; \}\
+        .voucher-divider::after \{ right: -12px; \}\
+\
+        .voucher-desc \{\
+            font-size: 13.5px;\
+            color: #374151;\
+            font-weight: 700;\
+            margin-bottom: 12px;\
+        \}\
+\
+        .code-box \{\
+            background: #f0fdf4;\
+            border: 2px dashed var(--pms-355c);\
+            border-radius: 16px;\
+            padding: 12px;\
+            margin-bottom: 12px;\
+        \}\
+\
+        .voucher-code \{\
+            font-size: 25px;\
+            font-weight: 900;\
+            color: var(--pms-355c);\
+            letter-spacing: 2px;\
+        \}\
+\
+        /* Khung \uc0\u273 \u7871 m ng\u432 \u7907 c hi\u7879 u l\u7921 c voucher */\
+        .expiry-box \{\
+            background: #fffbeb;\
+            border: 1.5px solid #f59e0b;\
+            border-radius: 14px;\
+            padding: 10px 12px;\
+            margin-bottom: 14px;\
+            display: flex;\
+            flex-direction: column;\
+            gap: 4px;\
+        \}\
+\
+        .expiry-headline \{\
+            font-size: 12px;\
+            font-weight: 800;\
+            color: #b45309;\
+        \}\
+\
+        .expiry-timer \{\
+            font-size: 20px;\
+            font-weight: 900;\
+            color: #dc2626;\
+            letter-spacing: 1px;\
+            font-variant-numeric: tabular-nums;\
+        \}\
+\
+        .expiry-box.expired \{\
+            background: #fef2f2;\
+            border-color: #ef4444;\
+        \}\
+\
+        .expiry-box.expired .expiry-headline,\
+        .expiry-box.expired .expiry-timer \{\
+            color: #991b1b;\
+        \}\
+\
+        .voucher-loc-tag \{\
+            font-size: 11px;\
+            color: #6b7280;\
+            font-weight: 600;\
+            margin-bottom: 14px;\
+        \}\
+\
+        .action-group \{\
+            display: flex;\
+            flex-direction: column;\
+            gap: 9px;\
+        \}\
+\
+        .btn-save \{\
+            background: var(--pms-355c);\
+            color: #fff;\
+            border: none;\
+            padding: 13px;\
+            border-radius: 14px;\
+            font-weight: 800;\
+            font-size: 13.5px;\
+            cursor: pointer;\
+            box-shadow: 0 6px 15px rgba(0, 150, 57, 0.35);\
+        \}\
+\
+        .btn-replay \{\
+            background: #f3f4f6;\
+            color: #374151;\
+            border: none;\
+            padding: 11px;\
+            border-radius: 14px;\
+            font-weight: 700;\
+            font-size: 12.5px;\
+            cursor: pointer;\
+        \}\
+\
+        /* Modal gi\uc0\u7843  l\u7853 p v\u7883  tr\'ed & V\'ed th\'ednh \u273 \'e3 b\u7855 t */\
+        .sub-modal-card \{\
+            background: #ffffff;\
+            width: 100%;\
+            max-width: 370px;\
+            border-radius: 24px;\
+            padding: 20px;\
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);\
+            text-align: left;\
+            touch-action: auto;\
+        \}\
+\
+        .sub-modal-card * \{\
+            touch-action: auto;\
+            user-select: text;\
+            -webkit-user-select: text;\
+        \}\
+\
+        .sub-modal-title \{\
+            font-size: 17px;\
+            font-weight: 900;\
+            color: #064e3b;\
+            margin-bottom: 6px;\
+        \}\
+\
+        .sub-modal-sub \{\
+            font-size: 12px;\
+            color: #4b5563;\
+            margin-bottom: 14px;\
+            line-height: 1.4;\
+        \}\
+\
+        .preset-grid \{\
+            display: grid;\
+            grid-template-columns: 1fr 1fr;\
+            gap: 7px;\
+            margin-bottom: 12px;\
+        \}\
+\
+        .preset-btn \{\
+            background: #ecfdf5;\
+            border: 1px solid #a7f3d0;\
+            color: #065f46;\
+            font-size: 11px;\
+            font-weight: 800;\
+            padding: 8px 6px;\
+            border-radius: 10px;\
+            cursor: pointer;\
+            text-align: center;\
+        \}\
+\
+        .input-group \{\
+            display: flex;\
+            flex-direction: column;\
+            gap: 8px;\
+            margin-bottom: 14px;\
+        \}\
+\
+        .text-input \{\
+            width: 100%;\
+            padding: 10px 12px;\
+            border: 1.5px solid #d1d5db;\
+            border-radius: 12px;\
+            font-size: 13px;\
+            font-weight: 600;\
+            outline: none;\
+        \}\
+\
+        .text-input:focus \{\
+            border-color: var(--pms-355c);\
+        \}\
+\
+        .wallet-list \{\
+            max-height: 290px;\
+            overflow-y: auto;\
+            display: flex;\
+            flex-direction: column;\
+            gap: 10px;\
+            margin-bottom: 14px;\
+        \}\
+\
+        .wallet-item \{\
+            border: 1.5px solid #d1fae5;\
+            background: #f0fdf4;\
+            border-radius: 14px;\
+            padding: 11px 12px;\
+            display: flex;\
+            justify-content: space-between;\
+            align-items: center;\
+            gap: 8px;\
+        \}\
+\
+        .wallet-item.expired \{\
+            background: #f9fafb;\
+            border-color: #e5e7eb;\
+            opacity: 0.72;\
+        \}\
+\
+        .wallet-code \{\
+            font-size: 15px;\
+            font-weight: 900;\
+            color: var(--pms-355c);\
+        \}\
+\
+        .wallet-meta \{\
+            font-size: 11px;\
+            color: #4b5563;\
+            margin-top: 2px;\
+        \}\
+\
+        .wallet-countdown \{\
+            font-size: 12px;\
+            font-weight: 900;\
+            color: #dc2626;\
+            background: #fef2f2;\
+            border: 1px solid #fecaca;\
+            padding: 4px 8px;\
+            border-radius: 10px;\
+            white-space: nowrap;\
+            font-variant-numeric: tabular-nums;\
+        \}\
+\
+        .wallet-item.expired .wallet-countdown \{\
+            color: #6b7280;\
+            background: #e5e7eb;\
+            border-color: #d1d5db;\
+        \}\
+\
+        #toast \{\
+            position: fixed;\
+            bottom: 30px;\
+            left: 50%;\
+            transform: translateX(-50%) translateY(100px);\
+            background: #111827;\
+            color: #fff;\
+            padding: 12px 20px;\
+            border-radius: 50px;\
+            font-size: 12px;\
+            font-weight: 700;\
+            z-index: 60;\
+            transition: transform 0.3s ease;\
+            max-width: 92%;\
+            text-align: center;\
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);\
+        \}\
+\
+        #toast.show \{\
+            transform: translateX(-50%) translateY(0);\
+        \}\
+\
+        @keyframes pulseDot \{\
+            0%, 100% \{ transform: scale(1); opacity: 1; \}\
+            50% \{ transform: scale(1.4); opacity: 0.6; \}\
+        \}\
+\
+        @keyframes floatBox \{\
+            0%, 100% \{ transform: translateY(0px) rotate(-2deg); \}\
+            50% \{ transform: translateY(-12px) rotate(2deg); \}\
+        \}\
+\
+        @keyframes floatText \{\
+            0%, 100% \{ transform: translateY(0px); \}\
+            50% \{ transform: translateY(-8px); \}\
+        \}\
+\
+        @keyframes bounceHint \{\
+            0%, 100% \{ transform: translateY(0); \}\
+            50% \{ transform: translateY(-6px); \}\
+        \}\
+\
+        @keyframes spinRing \{\
+            from \{ transform: rotate(0deg); \}\
+            to \{ transform: rotate(360deg); \}\
+        \}\
+    </style>\
+</head>\
+<body>\
+\
+    <div class="ar-fallback-grid"></div>\
+    <video id="camera-feed" autoplay playsinline muted></video>\
+\
+    <!-- Kh\'f4ng gian 3D ch\uc0\u7913 a c\'e1c h\u7897 p th\'ednh theo 3 tr\u7909 c X, Y, Z -->\
+    <div id="ar-viewport-3d">\
+        <div id="gifts-world-3d"></div>\
+    </div>\
+\
+    <div class="edge-indicator left" id="ind-left">\uc0\u9664  C\'f3 th\'ednh b\'ean tr\'e1i</div>\
+    <div class="edge-indicator right" id="ind-right">C\'f3 th\'ednh b\'ean ph\uc0\u7843 i \u9654 </div>\
+\
+    <div id="ar-hud">\
+        <div class="hud-top-stack">\
+            <div class="top-bar">\
+                <div class="brand-badge">\
+                    <span class="live-dot"></span>\
+                    <span>AR TH\'cdNH 3D</span>\
+                </div>\
+                <div class="radar-right">\
+                    <div class="count-pill" id="gift-count-pill">\uc0\u55356 \u57217  5 h\u7897 p</div>\
+                    <button class="hud-btn" id="wallet-btn" title="Xem voucher \uc0\u273 \'e3 b\u7855 t">\u55356 \u57247 \u65039  V\'ed (<span id="wallet-count">0</span>)</button>\
+                    <button class="hud-btn" id="recenter-btn" title="\uc0\u272 \u7863 t l\u7841 i t\'e2m kh\'f4ng gian & l\'e0m m\u7899 i v\u7883  tr\'ed">\u55356 \u57263  T\'e2m</button>\
+                    <button class="hud-btn" id="cam-toggle-btn">\uc0\u55357 \u56567  Cam</button>\
+                </div>\
+            </div>\
+\
+            <!-- Thanh hi\uc0\u7875 n th\u7883  Geolocation c\u7911 a ng\u432 \u7901 i d\'f9ng -->\
+            <div class="location-bar">\
+                <div class="location-text">\
+                    <span>\uc0\u55357 \u56525 </span>\
+                    <span id="user-location-label">B\uc0\u7841 n \u273 ang \u7903 : \u272 ang x\'e1c \u273 \u7883 nh v\u7883  tr\'ed...</span>\
+                </div>\
+                <div class="loc-actions">\
+                    <button class="loc-mini-btn" id="refresh-loc-btn" title="C\uc0\u7853 p nh\u7853 t GPS">\u55357 \u56580  GPS</button>\
+                    <button class="loc-mini-btn" id="mock-loc-btn" title="Nh\uc0\u7853 p v\u7883  tr\'ed gi\u7843  l\u7853 p \u273 \u7875  test">\u9999 \u65039  Gi\u7843  l\u7853 p</button>\
+                </div>\
+            </div>\
+\
+            <div class="status-banner" id="status-badge">K\'e9o xoay khung c\uc0\u7843 nh 3D ho\u7863 c vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0!</div>\
+        </div>\
+\
+        <div class="throw-zone">\
+            <div class="swipe-hint">\uc0\u11014 \u65039  Vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0 (h\u7897 p g\u7847 n to, h\u7897 p xa nh\u7887 )</div>\
+            <div id="ball-shadow"></div>\
+            <div id="catcher-ball"></div>\
+        </div>\
+    </div>\
+\
+    <canvas id="fx-canvas"></canvas>\
+\
+    <!-- Modal nh\uc0\u7853 n Voucher & \u273 \u7891 ng h\u7891  \u273 \u7871 m ng\u432 \u7907 c hi\u7879 u l\u7921 c -->\
+    <div class="overlay-modal" id="reward-modal">\
+        <div class="voucher-card">\
+            <div class="voucher-header">\
+                <h2>\uc0\u55356 \u57225  B\u7854 T TR\'daNG R\u7890 I!</h2>\
+                <p id="reward-subtitle">B\uc0\u7841 n \u273 \'e3 thu ph\u7909 c th\'e0nh c\'f4ng H\u7897 p Th\'ednh B\'ed \u7848 n</p>\
+            </div>\
+            <div class="voucher-body">\
+                <div class="voucher-divider"></div>\
+                <div class="voucher-desc" id="voucher-title">\uc0\u431 u \u273 \'e3i gi\u7843 m ngay 50.000\u273  cho \u273 \u417 n h\'e0ng</div>\
+                <div class="code-box">\
+                    <div class="voucher-code" id="voucher-code-text">THINH50K</div>\
+                </div>\
+                <div class="expiry-box" id="voucher-expiry-box">\
+                    <div class="expiry-headline" id="voucher-expiry-headline">\uc0\u9203  Th\'ednh c\'f3 hi\u7879 u l\u7921 c trong 15 ph\'fat</div>\
+                    <div class="expiry-timer" id="voucher-countdown-text">15:00</div>\
+                </div>\
+                <div class="voucher-loc-tag" id="voucher-loc-tag">\uc0\u55357 \u56525  B\u7855 t \u273 \u432 \u7907 c t\u7841 i: Khu v\u7921 c m\u7863 c \u273 \u7883 nh</div>\
+                <div class="action-group">\
+                    <button class="btn-save" id="save-voucher-btn">\uc0\u55357 \u56568  L\u432 u m\'e3 / Ch\u7909 p m\'e0n h\'ecnh</button>\
+                    <button class="btn-replay" id="play-again-btn">Ti\uc0\u7871 p t\u7909 c s\u259 n h\u7897 p th\'ednh kh\'e1c</button>\
+                </div>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <!-- Modal nh\uc0\u7853 p v\u7883  tr\'ed gi\u7843  l\u7853 p khi test tr\'ean PC / t\u7915  ch\u7889 i GPS -->\
+    <div class="overlay-modal" id="mock-loc-modal">\
+        <div class="sub-modal-card">\
+            <div class="sub-modal-title">\uc0\u55357 \u56525  Thi\u7871 t l\u7853 p v\u7883  tr\'ed ng\u432 \u7901 i d\'f9ng</div>\
+            <div class="sub-modal-sub">Ch\uc0\u7885 n nhanh \u273 \u7883 a \u273 i\u7875 m m\u7851 u ho\u7863 c nh\u7853 p t\'ean khu v\u7921 c / t\u7885 a \u273 \u7897  (lat, lng) \u273 \u7875  ki\u7875 m th\u7917  tr\'ean m\'e1y t\'ednh ho\u7863 c khi tr\'ecnh duy\u7879 t ch\u7863 n GPS:</div>\
+            <div class="preset-grid">\
+                <button class="preset-btn" data-name="Qu\uc0\u7853 n 1, TP. H\u7891  Ch\'ed Minh" data-lat="10.7769" data-lng="106.7009">\u55356 \u57305 \u65039  Qu\u7853 n 1, TP.HCM</button>\
+                <button class="preset-btn" data-name="B\'ecnh Th\uc0\u7841 nh, TP. H\u7891  Ch\'ed Minh" data-lat="10.8014" data-lng="106.7148">\u55356 \u57097  B\'ecnh Th\u7841 nh, HCM</button>\
+                <button class="preset-btn" data-name="Ho\'e0n Ki\uc0\u7871 m, H\'e0 N\u7897 i" data-lat="21.0285" data-lng="105.8542">\u55356 \u57307 \u65039  Ho\'e0n Ki\u7871 m, H\'e0 N\u7897 i</button>\
+                <button class="preset-btn" data-name="H\uc0\u7843 i Ch\'e2u, \u272 \'e0 N\u7861 ng" data-lat="16.0544" data-lng="108.2022">\u55356 \u57098  H\u7843 i Ch\'e2u, \u272 \'e0 N\u7861 ng</button>\
+            </div>\
+            <div class="input-group">\
+                <input type="text" class="text-input" id="custom-loc-name" placeholder="T\'ean \uc0\u273 \u7883 a \u273 i\u7875 m (VD: Ph\u7889  \u273 i b\u7897  Nguy\u7877 n Hu\u7879 )">\
+                <input type="text" class="text-input" id="custom-loc-coords" placeholder="T\uc0\u7885 a \u273 \u7897  t\'f9y ch\u7885 n: lat, lng (VD: 10.774, 106.703)">\
+            </div>\
+            <div class="action-group">\
+                <button class="btn-save" id="apply-mock-loc-btn">\uc0\u9989  \'c1p d\u7909 ng v\u7883  tr\'ed n\'e0y</button>\
+                <button class="btn-replay" id="close-mock-loc-btn">\uc0\u272 \'f3ng</button>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <!-- Modal V\'ed th\'ednh \uc0\u273 \'e3 b\u7855 t (l\u432 u tr\u7841 ng th\'e1i v\'e0 \u273 \u7871 m ng\u432 \u7907 c song song) -->\
+    <div class="overlay-modal" id="wallet-modal">\
+        <div class="sub-modal-card">\
+            <div class="sub-modal-title">\uc0\u55356 \u57247 \u65039  V\'ed Th\'ednh \u272 \'e3 B\u7855 t</div>\
+            <div class="sub-modal-sub">C\'e1c voucher b\uc0\u7841 n \u273 \'e3 thu ph\u7909 c \u273 \u432 \u7907 c l\u432 u l\u7841 i t\u7841 i \u273 \'e2y k\'e8m th\u7901 i gian hi\u7879 u l\u7921 c th\u7921 c t\u7871 :</div>\
+            <div class="wallet-list" id="wallet-list"></div>\
+            <div class="action-group">\
+                <button class="btn-replay" id="close-wallet-btn">Ti\uc0\u7871 p t\u7909 c s\u259 n th\'ednh</button>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <div id="toast">\uc0\u9989  \u272 \'e3 sao ch\'e9p m\'e3!</div>\
+\
+    <script>\
+        /* =====================================================================\
+           1. C\uc0\u7844 U H\'ccNH H\u7878  TH\u7888 NG (D\u7876  D\'c0NG T\'d9Y CH\u7880 NH)\
+        ===================================================================== */\
+        const CONFIG = \{\
+            // Th\uc0\u7901 i gian hi\u7879 u l\u7921 c c\u7911 a voucher sau khi b\u7855 t tr\'fang (t\'ednh b\u7857 ng ph\'fat)\
+            VOUCHER_VALID_MINUTES: 15,\
+            // Kho\uc0\u7843 ng c\'e1ch kh\'f4ng gian 3D (\u273 \u417 n v\u7883 : m\'e9t)\
+            MIN_DISTANCE_M: 1.6,\
+            MAX_DISTANCE_M: 7.8,\
+            // Ti\'eau c\uc0\u7921  chu\u7849 n cho ph\'e9p chi\u7871 u 3D -> 2D (c\'e0ng l\u7899 n \u273 \u7897  ph\'f3ng \u273 \u7841 i c\'e0ng r\'f5)\
+            FOCAL_LENGTH_PX: 760,\
+            // Kho\uc0\u7843 ng c\'e1ch tham chi\u7871 u (2.8m t\u432 \u417 ng \u273 \u432 \u417 ng t\u7881  l\u7879  chu\u7849 n 1.0x)\
+            REF_DISTANCE_M: 2.8,\
+            // Key l\uc0\u432 u tr\u7919  tr\u7841 ng th\'e1i voucher \u273 \'e3 b\u7855 t\
+            STORAGE_KEY: 'webar_caught_vouchers_v1',\
+            // V\uc0\u7883  tr\'ed d\u7921  ph\'f2ng khi kh\'f4ng c\'f3 GPS/HTTPS\
+            DEFAULT_LOCATION: \{\
+                name: 'Trung t\'e2m TP. H\uc0\u7891  Ch\'ed Minh (M\u7863 c \u273 \u7883 nh)',\
+                lat: 10.7769,\
+                lng: 106.7009,\
+                source: 'fallback'\
+            \}\
+        \};\
+\
+        const VOUCHERS = [\
+            \{ code: 'THINH50K', desc: 'Gi\uc0\u7843 m tr\u7921 c ti\u7871 p 50.000\u273  cho \u273 \u417 n t\u7915  150K' \},\
+            \{ code: 'FREESHIP', desc: 'Mi\uc0\u7877 n ph\'ed v\u7853 n chuy\u7875 n to\'e0n qu\u7889 c t\u7889 i \u273 a 30K' \},\
+            \{ code: 'GIAM20%', desc: 'Gi\uc0\u7843 m 20% t\u7893 ng gi\'e1 tr\u7883  h\'f3a \u273 \u417 n h\'f4m nay' \},\
+            \{ code: 'THINHVIP99', desc: 'T\uc0\u7863 ng ngay 1 ph\u7847 n qu\'e0 \u273 \u7863 c bi\u7879 t k\'e8m \u273 \u417 n h\'e0ng' \},\
+            \{ code: 'SANGIA355', desc: 'Voucher \uc0\u273 \u7897 c quy\u7873 n gi\u7843 m 35.000\u273 ' \}\
+        ];\
+\
+        // Ph\'e2n b\uc0\u7889  c\'e1c h\u7897 p th\'ednh trong kh\'f4ng gian 3D:\
+        // yawDeg (tr\uc0\u7909 c ngang X), pitchDeg (tr\u7909 c d\u7885 c Y), distanceM (tr\u7909 c s\'e2u Z t\u7915  1.6m \u273 \u7871 n 7.8m)\
+        const INITIAL_SLOTS_3D = [\
+            \{ id: 'gift-1', label: '\uc0\u10024  H\u7897 p Th\'ednh B\'ed \u7848 n \u10024 ', yawDeg: -16, pitchDeg: -7, distanceM: 2.1, delay: '0s', ribbon: '#FFD700', boxMain: '#009639', boxSide: '#007A2E' \},\
+            \{ id: 'gift-2', label: '\uc0\u55356 \u57217  Th\'ednh Si\'eau C\u7845 p', yawDeg: 18, pitchDeg: -4, distanceM: 3.4, delay: '0.45s', ribbon: '#FFEB3B', boxMain: '#00A843', boxSide: '#008234' \},\
+            \{ id: 'gift-3', label: '\uc0\u9889  Th\'ednh T\u7889 c \u272 \u7897 ', yawDeg: 0, pitchDeg: 7, distanceM: 5.2, delay: '0.9s', ribbon: '#FFD700', boxMain: '#009639', boxSide: '#006B28' \},\
+            \{ id: 'gift-4', label: '\uc0\u55357 \u56462  Th\'ednh Hi\u7871 m', yawDeg: -26, pitchDeg: 9, distanceM: 6.8, delay: '0.3s', ribbon: '#FFF176', boxMain: '#008C35', boxSide: '#006325' \},\
+            \{ id: 'gift-5', label: '\uc0\u55357 \u56613  Th\'ednh B\u7845 t Ng\u7901 ', yawDeg: 24, pitchDeg: 11, distanceM: 1.8, delay: '0.7s', ribbon: '#FFD700', boxMain: '#009E3C', boxSide: '#00732B' \}\
+        ];\
+\
+        /* =====================================================================\
+           2. THAM CHI\uc0\u7870 U DOM & BI\u7870 N TR\u7840 NG TH\'c1I\
+        ===================================================================== */\
+        const videoElement = document.getElementById('camera-feed');\
+        const giftsWorld3D = document.getElementById('gifts-world-3d');\
+        const giftCountPill = document.getElementById('gift-count-pill');\
+        const camToggleBtn = document.getElementById('cam-toggle-btn');\
+        const recenterBtn = document.getElementById('recenter-btn');\
+        const indLeft = document.getElementById('ind-left');\
+        const indRight = document.getElementById('ind-right');\
+        const ball = document.getElementById('catcher-ball');\
+        const ballShadow = document.getElementById('ball-shadow');\
+        const statusBadge = document.getElementById('status-badge');\
+        const toast = document.getElementById('toast');\
+\
+        // Geolocation DOM\
+        const userLocationLabel = document.getElementById('user-location-label');\
+        const refreshLocBtn = document.getElementById('refresh-loc-btn');\
+        const mockLocBtn = document.getElementById('mock-loc-btn');\
+        const mockLocModal = document.getElementById('mock-loc-modal');\
+        const customLocNameInput = document.getElementById('custom-loc-name');\
+        const customLocCoordsInput = document.getElementById('custom-loc-coords');\
+        const applyMockLocBtn = document.getElementById('apply-mock-loc-btn');\
+        const closeMockLocBtn = document.getElementById('close-mock-loc-btn');\
+\
+        // Reward & Wallet DOM\
+        const rewardModal = document.getElementById('reward-modal');\
+        const rewardSubtitle = document.getElementById('reward-subtitle');\
+        const voucherCodeText = document.getElementById('voucher-code-text');\
+        const voucherTitle = document.getElementById('voucher-title');\
+        const voucherExpiryBox = document.getElementById('voucher-expiry-box');\
+        const voucherExpiryHeadline = document.getElementById('voucher-expiry-headline');\
+        const voucherCountdownText = document.getElementById('voucher-countdown-text');\
+        const voucherLocTag = document.getElementById('voucher-loc-tag');\
+        const saveVoucherBtn = document.getElementById('save-voucher-btn');\
+        const playAgainBtn = document.getElementById('play-again-btn');\
+\
+        const walletBtn = document.getElementById('wallet-btn');\
+        const walletCountEl = document.getElementById('wallet-count');\
+        const walletModal = document.getElementById('wallet-modal');\
+        const walletListEl = document.getElementById('wallet-list');\
+        const closeWalletBtn = document.getElementById('close-wallet-btn');\
+\
+        let modalOpen = false;\
+        let hasCamera = false;\
+        let hasGyro = false;\
+        let activeGifts = [];\
+        let caughtCount = 0;\
+\
+        // Tr\uc0\u7841 ng th\'e1i g\'f3c nh\'ecn 3D (Gyroscope ho\u7863 c k\'e9o chu\u7897 t/vu\u7889 t m\'e0n h\'ecnh tr\'ean PC)\
+        let baseAlpha = null;\
+        let baseBeta = null;\
+        let currentCameraYaw = 0;\
+        let currentCameraPitch = 0;\
+        let currentDeviceRoll = 0;\
+        let manualLookYaw = 0;\
+        let manualLookPitch = 0;\
+\
+        // Tr\uc0\u7841 ng th\'e1i Geolocation & V\'ed voucher\
+        let currentUserLocation = \{ ...CONFIG.DEFAULT_LOCATION \};\
+        let caughtVouchers = [];\
+        let activeModalVoucherId = null;\
+\
+        function showToast(msg, duration = 3200) \{\
+            toast.textContent = msg;\
+            toast.classList.add('show');\
+            clearTimeout(showToast._timer);\
+            showToast._timer = setTimeout(() => \{\
+                toast.classList.remove('show');\
+            \}, duration);\
+        \}\
+\
+        /* =====================================================================\
+           3. T\'cdNH N\uc0\u258 NG 1: GEOLOCATION & REVERSE GEOCODING\
+        ===================================================================== */\
+        function updateLocationDisplay(locationObj) \{\
+            currentUserLocation = locationObj;\
+            userLocationLabel.textContent = `B\uc0\u7841 n \u273 ang \u7903  $\{locationObj.name\}`;\
+            userLocationLabel.title = `B\uc0\u7841 n \u273 ang \u7903  $\{locationObj.name\}$\{locationObj.lat ? ` ($\{locationObj.lat.toFixed(4)\}, $\{locationObj.lng.toFixed(4)\})` : ''\}`;\
+        \}\
+\
+        async function reverseGeocodeNominatim(lat, lng) \{\
+            const controller = new AbortController();\
+            const timeoutId = setTimeout(() => controller.abort(), 5000);\
+            try \{\
+                const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=$\{encodeURIComponent(lat)\}&lon=$\{encodeURIComponent(lng)\}&accept-language=vi`;\
+                const res = await fetch(url, \{\
+                    signal: controller.signal,\
+                    headers: \{ 'Accept': 'application/json' \}\
+                \});\
+                clearTimeout(timeoutId);\
+                if (!res.ok) throw new Error('Reverse geocoding failed');\
+                const data = await res.json();\
+                const addr = data.address || \{\};\
+\
+                // R\'fat g\uc0\u7885 n \u273 \u7883 a ch\u7881  d\u7877  \u273 \u7885 c: \u272 \u432 \u7901 ng/Ph\u432 \u7901 ng + Qu\u7853 n/Huy\u7879 n + T\u7881 nh/Th\'e0nh ph\u7889 \
+                const street = addr.road || addr.pedestrian || addr.suburb || addr.quarter || addr.neighbourhood;\
+                const district = addr.city_district || addr.district || addr.county || addr.town;\
+                const city = addr.city || addr.state || addr.province;\
+\
+                const parts = [street, district, city].filter(Boolean);\
+                if (parts.length > 0) \{\
+                    return parts.slice(0, 3).join(', ');\
+                \}\
+                if (data.display_name) \{\
+                    return data.display_name.split(',').slice(0, 3).join(',').trim();\
+                \}\
+                return `T\uc0\u7885 a \u273 \u7897  $\{lat.toFixed(4)\}, $\{lng.toFixed(4)\}`;\
+            \} catch (e) \{\
+                clearTimeout(timeoutId);\
+                return `T\uc0\u7885 a \u273 \u7897  $\{lat.toFixed(4)\}, $\{lng.toFixed(4)\}`;\
+            \}\
+        \}\
+\
+        function detectUserLocation(showFeedback = false) \{\
+            userLocationLabel.textContent = 'B\uc0\u7841 n \u273 ang \u7903 : \u272 ang d\'f2 \u273 \u7883 nh v\u7883  GPS...';\
+\
+            if (!('geolocation' in navigator)) \{\
+                updateLocationDisplay(\{\
+                    ...CONFIG.DEFAULT_LOCATION,\
+                    name: `$\{CONFIG.DEFAULT_LOCATION.name\} \'97 tr\'ecnh duy\uc0\u7879 t kh\'f4ng h\u7895  tr\u7907  GPS`\
+                \});\
+                if (showFeedback) showToast('\uc0\u9888 \u65039  Tr\'ecnh duy\u7879 t kh\'f4ng h\u7895  tr\u7907  GPS. H\'e3y d\'f9ng n\'fat "Gi\u7843  l\u7853 p" \u273 \u7875  ch\u7885 n v\u7883  tr\'ed!', 3600);\
+                return;\
+            \}\
+\
+            // L\uc0\u432 u \'fd: Tr\'ecnh duy\u7879 t ch\u7863 n geolocation n\u7871 u kh\'f4ng ch\u7841 y qua HTTPS ho\u7863 c localhost\
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') \{\
+                updateLocationDisplay(\{\
+                    ...CONFIG.DEFAULT_LOCATION,\
+                    name: `$\{CONFIG.DEFAULT_LOCATION.name\} (ch\uc0\u432 a c\'f3 HTTPS)`\
+                \});\
+                if (showFeedback) \{\
+                    showToast('\uc0\u9888 \u65039  GPS c\u7847 n HTTPS. \u272 ang d\'f9ng v\u7883  tr\'ed m\u7863 c \u273 \u7883 nh ho\u7863 c nh\u7845 n "Gi\u7843  l\u7853 p" \u273 \u7875  test!', 4000);\
+                \}\
+                return;\
+            \}\
+\
+            navigator.geolocation.getCurrentPosition(\
+                async (pos) => \{\
+                    const lat = pos.coords.latitude;\
+                    const lng = pos.coords.longitude;\
+                    userLocationLabel.textContent = `B\uc0\u7841 n \u273 ang \u7903 : \u272 ang d\u7883 ch \u273 \u7883 a ch\u7881  ($\{lat.toFixed(3)\}, $\{lng.toFixed(3)\})...`;\
+                    const placeName = await reverseGeocodeNominatim(lat, lng);\
+                    updateLocationDisplay(\{\
+                        name: placeName,\
+                        lat,\
+                        lng,\
+                        source: 'gps'\
+                    \});\
+                    if (showFeedback) \{\
+                        showToast(`\uc0\u55357 \u56525  \u272 \'e3 c\u7853 p nh\u7853 t v\u7883  tr\'ed: $\{placeName\}`, 2800);\
+                    \}\
+                \},\
+                (err) => \{\
+                    let reason = 'ch\uc0\u432 a c\u7845 p quy\u7873 n GPS';\
+                    if (err && err.code === 1) reason = 't\uc0\u7915  ch\u7889 i quy\u7873 n GPS';\
+                    else if (err && err.code === 2) reason = 'kh\'f4ng t\'ecm th\uc0\u7845 y t\'edn hi\u7879 u GPS';\
+                    else if (err && err.code === 3) reason = 'qu\'e1 th\uc0\u7901 i gian d\'f2 GPS';\
+\
+                    updateLocationDisplay(\{\
+                        ...CONFIG.DEFAULT_LOCATION,\
+                        name: `$\{CONFIG.DEFAULT_LOCATION.name\} ($\{reason\})`\
+                    \});\
+                    if (showFeedback) \{\
+                        showToast(`\uc0\u9888 \u65039  Kh\'f4ng l\u7845 y \u273 \u432 \u7907 c GPS ($\{reason\}). Nh\u7845 n "Gi\u7843  l\u7853 p" \u273 \u7875  ch\u7885 n v\u7883  tr\'ed test!`, 3800);\
+                    \}\
+                \},\
+                \{\
+                    enableHighAccuracy: true,\
+                    timeout: 7000,\
+                    maximumAge: 60000\
+                \}\
+            );\
+        \}\
+\
+        refreshLocBtn.addEventListener('click', () => \{\
+            detectUserLocation(true);\
+        \});\
+\
+        mockLocBtn.addEventListener('click', () => \{\
+            modalOpen = true;\
+            customLocNameInput.value = currentUserLocation.name;\
+            customLocCoordsInput.value = currentUserLocation.lat && currentUserLocation.lng\
+                ? `$\{currentUserLocation.lat.toFixed(4)\}, $\{currentUserLocation.lng.toFixed(4)\}`\
+                : '';\
+            mockLocModal.classList.add('show');\
+        \});\
+\
+        closeMockLocBtn.addEventListener('click', () => \{\
+            mockLocModal.classList.remove('show');\
+            modalOpen = false;\
+        \});\
+\
+        document.querySelectorAll('.preset-btn').forEach(btn => \{\
+            btn.addEventListener('click', () => \{\
+                const name = btn.dataset.name;\
+                const lat = parseFloat(btn.dataset.lat);\
+                const lng = parseFloat(btn.dataset.lng);\
+                updateLocationDisplay(\{ name, lat, lng, source: 'mock' \});\
+                mockLocModal.classList.remove('show');\
+                modalOpen = false;\
+                showToast(`\uc0\u55357 \u56525  \u272 \'e3 \u273 \u7863 t v\u7883  tr\'ed gi\u7843  l\u7853 p: $\{name\}`, 2600);\
+            \});\
+        \});\
+\
+        applyMockLocBtn.addEventListener('click', async () => \{\
+            const rawName = customLocNameInput.value.trim();\
+            const rawCoords = customLocCoordsInput.value.trim();\
+            let lat = currentUserLocation.lat || 10.7769;\
+            let lng = currentUserLocation.lng || 106.7009;\
+            let hasParsedCoords = false;\
+\
+            if (rawCoords.includes(',')) \{\
+                const parts = rawCoords.split(',').map(s => parseFloat(s.trim()));\
+                if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) \{\
+                    lat = parts[0];\
+                    lng = parts[1];\
+                    hasParsedCoords = true;\
+                \}\
+            \}\
+\
+            let finalName = rawName;\
+            if (!finalName && hasParsedCoords) \{\
+                finalName = await reverseGeocodeNominatim(lat, lng);\
+            \} else if (!finalName) \{\
+                finalName = CONFIG.DEFAULT_LOCATION.name;\
+            \}\
+\
+            updateLocationDisplay(\{ name: finalName, lat, lng, source: 'mock' \});\
+            mockLocModal.classList.remove('show');\
+            modalOpen = false;\
+            showToast(`\uc0\u55357 \u56525  \u272 \'e3 \u273 \u7863 t v\u7883  tr\'ed: $\{finalName\}`, 2600);\
+        \});\
+\
+        /* =====================================================================\
+           4. T\'cdNH N\uc0\u258 NG 2: HI\u7878 U L\u7920 C VOUCHER \u272 \u7870 M NG\u431 \u7906 C & L\u431 U V\'cd TH\'cdNH\
+        ===================================================================== */\
+        function loadCaughtVouchers() \{\
+            try \{\
+                const raw = localStorage.getItem(CONFIG.STORAGE_KEY);\
+                if (raw) \{\
+                    const parsed = JSON.parse(raw);\
+                    if (Array.isArray(parsed)) \{\
+                        caughtVouchers = parsed;\
+                    \}\
+                \}\
+            \} catch (e) \{\
+                caughtVouchers = [];\
+            \}\
+            updateWalletBadge();\
+        \}\
+\
+        function saveCaughtVouchers() \{\
+            try \{\
+                localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(caughtVouchers));\
+            \} catch (e) \{\}\
+            updateWalletBadge();\
+        \}\
+\
+        function updateWalletBadge() \{\
+            const now = Date.now();\
+            const validCount = caughtVouchers.filter(v => v.expiresAt > now).length;\
+            walletCountEl.textContent = validCount;\
+        \}\
+\
+        function formatRemainingTime(ms) \{\
+            if (ms <= 0) return '00:00';\
+            const totalSec = Math.ceil(ms / 1000);\
+            const hours = Math.floor(totalSec / 3600);\
+            const mins = Math.floor((totalSec % 3600) / 60);\
+            const secs = totalSec % 60;\
+            const pad = n => String(n).padStart(2, '0');\
+            return hours > 0\
+                ? `$\{pad(hours)\}:$\{pad(mins)\}:$\{pad(secs)\}`\
+                : `$\{pad(mins)\}:$\{pad(secs)\}`;\
+        \}\
+\
+        function updateVoucherTimersUI() \{\
+            const now = Date.now();\
+            updateWalletBadge();\
+\
+            // 1. C\uc0\u7853 p nh\u7853 t \u273 \u7891 ng h\u7891  trong Modal Voucher \u273 ang m\u7903  (n\u7871 u c\'f3)\
+            if (activeModalVoucherId) \{\
+                const currentItem = caughtVouchers.find(v => v.uid === activeModalVoucherId);\
+                if (currentItem) \{\
+                    const remaining = currentItem.expiresAt - now;\
+                    if (remaining > 0) \{\
+                        voucherExpiryBox.classList.remove('expired');\
+                        voucherExpiryHeadline.textContent = `\uc0\u9203  Th\'ednh c\'f3 hi\u7879 u l\u7921 c trong $\{currentItem.validMinutes\} ph\'fat`;\
+                        voucherCountdownText.textContent = formatRemainingTime(remaining);\
+                    \} else \{\
+                        voucherExpiryBox.classList.add('expired');\
+                        voucherExpiryHeadline.textContent = '\uc0\u9888 \u65039  Th\'ednh n\'e0y \u273 \'e3 h\u7871 t th\u7901 i gian hi\u7879 u l\u7921 c';\
+                        voucherCountdownText.textContent = '00:00';\
+                    \}\
+                \}\
+            \}\
+\
+            // 2. C\uc0\u7853 p nh\u7853 t danh s\'e1ch trong V\'ed Th\'ednh n\u7871 u \u273 ang m\u7903 \
+            if (walletModal.classList.contains('show')) \{\
+                document.querySelectorAll('[data-wallet-uid]').forEach(row => \{\
+                    const uid = row.dataset.walletUid;\
+                    const item = caughtVouchers.find(v => v.uid === uid);\
+                    if (!item) return;\
+                    const rem = item.expiresAt - now;\
+                    const timerEl = row.querySelector('.wallet-countdown');\
+                    if (rem > 0) \{\
+                        row.classList.remove('expired');\
+                        timerEl.textContent = `\uc0\u9203  $\{formatRemainingTime(rem)\}`;\
+                    \} else \{\
+                        row.classList.add('expired');\
+                        timerEl.textContent = 'H\uc0\u7871 t h\u7841 n';\
+                    \}\
+                \});\
+            \}\
+        \}\
+\
+        function renderWalletModal() \{\
+            if (caughtVouchers.length === 0) \{\
+                walletListEl.innerHTML = `<div style="text-align:center;color:#6b7280;font-size:12.5px;padding:18px 8px;">B\uc0\u7841 n ch\u432 a b\u7855 t \u273 \u432 \u7907 c h\u7897 p th\'ednh n\'e0o. H\'e3y vu\u7889 t c\u7847 u n\'e9m v\'e0o h\u7897 p qu\'e0 nh\'e9!</div>`;\
+                return;\
+            \}\
+            const now = Date.now();\
+            walletListEl.innerHTML = caughtVouchers.map(item => \{\
+                const rem = item.expiresAt - now;\
+                const isExpired = rem <= 0;\
+                return `\
+                    <div class="wallet-item $\{isExpired ? 'expired' : ''\}" data-wallet-uid="$\{item.uid\}">\
+                        <div>\
+                            <div class="wallet-code">$\{item.code\}</div>\
+                            <div class="wallet-meta">$\{item.desc\}</div>\
+                            <div class="wallet-meta">\uc0\u55357 \u56525  $\{item.locationName\} \'95 Hi\u7879 u l\u7921 c $\{item.validMinutes\} ph\'fat</div>\
+                        </div>\
+                        <div class="wallet-countdown">$\{isExpired ? 'H\uc0\u7871 t h\u7841 n' : '\u9203  ' + formatRemainingTime(rem)\}</div>\
+                    </div>\
+                `;\
+            \}).join('');\
+        \}\
+\
+        walletBtn.addEventListener('click', () => \{\
+            modalOpen = true;\
+            renderWalletModal();\
+            walletModal.classList.add('show');\
+        \});\
+\
+        closeWalletBtn.addEventListener('click', () => \{\
+            walletModal.classList.remove('show');\
+            modalOpen = false;\
+        \});\
+\
+        setInterval(updateVoucherTimersUI, 1000);\
+\
+        /* =====================================================================\
+           5. T\'cdNH N\uc0\u258 NG 3 & 4: PH\'c2N B\u7888  KH\'d4NG GIAN 3D & LU\u7852 T XA - G\u7846 N\
+        ===================================================================== */\
+        function createGiftSVG(slot, uid) \{\
+            return `\
+                <svg class="gift-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                    <circle cx="60" cy="65" r="52" fill="url(#glow-$\{uid\})" opacity="0.62"/>\
+                    <rect x="22" y="50" width="76" height="54" rx="10" fill="$\{slot.boxMain\}" stroke="#FFFFFF" stroke-width="3"/>\
+                    <rect x="22" y="50" width="38" height="54" rx="10" fill="$\{slot.boxSide\}"/>\
+                    <rect x="16" y="36" width="88" height="18" rx="6" fill="#2CE671" stroke="#FFFFFF" stroke-width="3"/>\
+                    <rect x="52" y="36" width="16" height="68" fill="$\{slot.ribbon\}"/>\
+                    <rect x="16" y="41" width="88" height="8" fill="$\{slot.ribbon\}"/>\
+                    <path d="M60 36C60 36 40 16 32 26C24 36 48 36 60 36Z" fill="$\{slot.ribbon\}" stroke="#FFF" stroke-width="2"/>\
+                    <path d="M60 36C60 36 80 16 88 26C96 36 72 36 60 36Z" fill="$\{slot.ribbon\}" stroke="#FFF" stroke-width="2"/>\
+                    <defs>\
+                        <radialGradient id="glow-$\{uid\}" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(60 65) rotate(90) scale(52)">\
+                            <stop stop-color="#2CE671"/>\
+                            <stop offset="1" stop-color="#009639" stop-opacity="0"/>\
+                        </radialGradient>\
+                    </defs>\
+                </svg>\
+            `;\
+        \}\
+\
+        // Quy lu\uc0\u7853 t ph\u7889 i c\u7843 nh xa - g\u7847 n:\
+        // distanceM nh\uc0\u7887  (\u7903  g\u7847 n ~1.6m) -> perspectiveScale l\u7899 n (~1.45x), r\'f5 n\'e9t (opacity 1.0, blur 0px), hitbox l\u7899 n\
+        // distanceM l\uc0\u7899 n (\u7903  xa ~7.8m)  -> perspectiveScale nh\u7887  (~0.45x), m\u7901  chi\u7873 u s\'e2u (opacity ~0.62, blur ~0.8px), hitbox nh\u7887 \
+        function computeDepthMetrics(distanceM) \{\
+            const clampedD = Math.max(CONFIG.MIN_DISTANCE_M, Math.min(CONFIG.MAX_DISTANCE_M, distanceM));\
+            const rawScale = CONFIG.REF_DISTANCE_M / clampedD;\
+            const perspectiveScale = Math.max(0.42, Math.min(1.55, rawScale));\
+\
+            const depthNorm = (clampedD - CONFIG.MIN_DISTANCE_M) / (CONFIG.MAX_DISTANCE_M - CONFIG.MIN_DISTANCE_M);\
+            const atmosphericOpacity = 1 - depthNorm * 0.36; // t\uc0\u7915  1.0 (g\u7847 n) xu\u7889 ng 0.64 (xa)\
+            const depthBlurPx = Math.max(0, (depthNorm - 0.35) * 1.3); // h\uc0\u7897 p \u7903  xa c\'f3 \u273 \u7897  m\u7901  s\u432 \u417 ng m\'f9 nh\u7865 \
+            const hitRadiusPx = Math.max(36, Math.min(96, 66 * perspectiveScale));\
+            const zIndex = Math.round(1000 - clampedD * 100);\
+\
+            return \{\
+                distanceM: clampedD,\
+                perspectiveScale,\
+                atmosphericOpacity,\
+                depthBlurPx,\
+                hitRadiusPx,\
+                zIndex\
+            \};\
+        \}\
+\
+        function initGifts() \{\
+            giftsWorld3D.innerHTML = '';\
+            activeGifts = INITIAL_SLOTS_3D.map((slot, index) => \{\
+                const el = document.createElement('div');\
+                el.className = 'gift-item-3d';\
+                el.dataset.id = slot.id;\
+                el.innerHTML = `\
+                    <div class="lock-ring"></div>\
+                    <div class="gift-label" style="animation-delay: $\{slot.delay\}">$\{slot.label\}</div>\
+                    <div class="distance-tag">$\{slot.distanceM.toFixed(1)\}m</div>\
+                    <div class="gift-box" style="animation-delay: $\{slot.delay\}">\
+                        $\{createGiftSVG(slot, `$\{slot.id\}-$\{index\}`)\}\
+                    </div>\
+                `;\
+                giftsWorld3D.appendChild(el);\
+                return \{\
+                    ...slot,\
+                    el,\
+                    distEl: el.querySelector('.distance-tag'),\
+                    caught: false,\
+                    screenX: window.innerWidth * 0.5,\
+                    screenY: window.innerHeight * 0.45,\
+                    perspectiveScale: 1,\
+                    hitRadiusPx: 65,\
+                    inFront: true\
+                \};\
+            \});\
+            updateGiftCountUI();\
+            renderAllGifts3D();\
+        \}\
+\
+        function respawnSingleGift(gift) \{\
+            gift.caught = false;\
+            const spread = hasGyro ? 130 : 68;\
+            gift.yawDeg = (Math.random() - 0.5) * spread;\
+            gift.pitchDeg = -12 + Math.random() * 24;\
+            // Random l\uc0\u7841 i chi\u7873 u s\'e2u Z t\u7915  1.7m (g\u7847 n) \u273 \u7871 n 7.5m (xa)\
+            gift.distanceM = Number((CONFIG.MIN_DISTANCE_M + Math.random() * (CONFIG.MAX_DISTANCE_M - CONFIG.MIN_DISTANCE_M)).toFixed(1));\
+            if (gift.distEl) \{\
+                gift.distEl.textContent = `$\{gift.distanceM.toFixed(1)\}m`;\
+            \}\
+            updateGiftCountUI();\
+            renderAllGifts3D();\
+        \}\
+\
+        function updateGiftCountUI() \{\
+            const remaining = activeGifts.filter(g => !g.caught).length;\
+            giftCountPill.textContent = `\uc0\u55356 \u57217  $\{remaining\} h\u7897 p`;\
+        \}\
+\
+        function shortestAngleDiff(current, baseline) \{\
+            let diff = current - baseline;\
+            while (diff > 180) diff -= 360;\
+            while (diff < -180) diff += 360;\
+            return diff;\
+        \}\
+\
+        function renderAllGifts3D() \{\
+            let hasOffscreenLeft = false;\
+            let hasOffscreenRight = false;\
+            let closestGift = null;\
+            let closestDistToAim = Infinity;\
+\
+            const vw = window.innerWidth;\
+            const vh = window.innerHeight;\
+            const centerX = vw * 0.5;\
+            const centerY = vh * 0.45;\
+            const totalYaw = currentCameraYaw + manualLookYaw;\
+            const totalPitch = currentCameraPitch + manualLookPitch;\
+\
+            activeGifts.forEach(gift => \{\
+                if (gift.caught) \{\
+                    gift.el.style.opacity = '0';\
+                    gift.el.style.transform = 'translate3d(-50%, -50%, -900px) scale(0)';\
+                    return;\
+                \}\
+\
+                // T\uc0\u7885 a \u273 \u7897  g\'f3c t\u432 \u417 ng \u273 \u7889 i c\u7911 a h\u7897 p th\'ednh trong h\u7879  quy chi\u7871 u camera 3D\
+                const relYawDeg = shortestAngleDiff(gift.yawDeg, totalYaw);\
+                const relPitchDeg = gift.pitchDeg - totalPitch;\
+\
+                const yawRad = (relYawDeg * Math.PI) / 180;\
+                const pitchRad = (relPitchDeg * Math.PI) / 180;\
+\
+                // T\uc0\u7885 a \u273 \u7897  3D th\u7921 c (X ngang, Y d\u7885 c, Z chi\u7873 u s\'e2u t\'ednh theo m\'e9t)\
+                const x3d = Math.sin(yawRad) * gift.distanceM;\
+                const y3d = Math.sin(pitchRad) * gift.distanceM;\
+                const z3d = Math.cos(yawRad) * Math.cos(pitchRad) * gift.distanceM;\
+\
+                // Ki\uc0\u7875 m tra h\u7897 p n\u7857 m ph\'eda tr\u432 \u7899 c hay ph\'eda sau l\u432 ng ng\u432 \u7901 i d\'f9ng\
+                if (z3d <= 0.35) \{\
+                    gift.inFront = false;\
+                    gift.el.style.opacity = '0';\
+                    if (relYawDeg < 0) hasOffscreenLeft = true;\
+                    else hasOffscreenRight = true;\
+                    return;\
+                \}\
+                gift.inFront = true;\
+\
+                // Ph\'e9p chi\uc0\u7871 u ph\u7889 i c\u7843 nh 3D -> m\'e0n h\'ecnh 2D\
+                const projX = (x3d / z3d) * CONFIG.FOCAL_LENGTH_PX;\
+                const projY = (y3d / z3d) * CONFIG.FOCAL_LENGTH_PX;\
+\
+                const screenX = centerX + projX;\
+                const screenY = centerY + projY;\
+\
+                // \'c1p d\uc0\u7909 ng quy lu\u7853 t xa - g\u7847 n theo kho\u7843 ng c\'e1ch th\u7921 c t\u7871  z3d\
+                const metrics = computeDepthMetrics(gift.distanceM);\
+\
+                gift.screenX = screenX;\
+                gift.screenY = screenY;\
+                gift.perspectiveScale = metrics.perspectiveScale;\
+                gift.hitRadiusPx = metrics.hitRadiusPx;\
+\
+                // Bi\uc0\u7871 n \u273 \u7893 i CSS 3D th\u7921 c th\u7909  k\u7871 t h\u7907 p rotateY/rotateX t\u7841 o chi\u7873 u s\'e2u kh\u7889 i h\u7897 p\
+                const visualRotY = Math.max(-35, Math.min(35, -relYawDeg * 0.45));\
+                const visualRotX = Math.max(-25, Math.min(25, relPitchDeg * 0.35));\
+\
+                gift.el.style.zIndex = String(metrics.zIndex);\
+                gift.el.style.opacity = metrics.atmosphericOpacity.toFixed(2);\
+                gift.el.style.filter = metrics.depthBlurPx > 0.05 ? `blur($\{metrics.depthBlurPx.toFixed(2)\}px)` : 'none';\
+                gift.el.style.transform = `translate3d(calc(-50% + $\{projX.toFixed(1)\}px), calc(-50% + $\{projY.toFixed(1)\}px), 0px) rotateY($\{visualRotY.toFixed(1)\}deg) rotateX($\{visualRotX.toFixed(1)\}deg) rotateZ($\{currentDeviceRoll.toFixed(1)\}deg) scale($\{metrics.perspectiveScale.toFixed(3)\})`;\
+\
+                if (screenX < -30) \{\
+                    hasOffscreenLeft = true;\
+                \} else if (screenX > vw + 30) \{\
+                    hasOffscreenRight = true;\
+                \} else \{\
+                    const d = Math.hypot(screenX - centerX, screenY - centerY);\
+                    if (d < closestDistToAim) \{\
+                        closestDistToAim = d;\
+                        closestGift = gift;\
+                    \}\
+                \}\
+            \});\
+\
+            activeGifts.forEach(g => g.el.classList.remove('locked'));\
+            if (closestGift && closestDistToAim < 185) \{\
+                closestGift.el.classList.add('locked');\
+            \}\
+\
+            indLeft.classList.toggle('visible', hasOffscreenLeft);\
+            indRight.classList.toggle('visible', hasOffscreenRight);\
+        \}\
+\
+        /* =====================================================================\
+           6. C\uc0\u7842 M BI\u7870 N GYROSCOPE & K\'c9O XOAY KH\'d4NG GIAN 3D TR\'caN PC/M\'c0N H\'ccNH\
+        ===================================================================== */\
+        function handleDeviceOrientation(event) \{\
+            if (modalOpen) return;\
+            if (typeof event.beta !== 'number' || typeof event.gamma !== 'number') return;\
+\
+            hasGyro = true;\
+            if (baseBeta === null) baseBeta = event.beta;\
+            if (typeof event.alpha === 'number' && baseAlpha === null) baseAlpha = event.alpha;\
+\
+            currentCameraYaw = typeof event.alpha === 'number' && baseAlpha !== null\
+                ? -shortestAngleDiff(event.alpha, baseAlpha)\
+                : (event.gamma || 0) * 1.1;\
+\
+            currentCameraPitch = -(event.beta - baseBeta) * 0.75;\
+            currentDeviceRoll = Math.max(-14, Math.min(14, -(event.gamma || 0) * 0.25));\
+\
+            renderAllGifts3D();\
+        \}\
+\
+        let gyroListenerAttached = false;\
+        let lastFrameTime = 0;\
+\
+        function attachGyroListener() \{\
+            if (gyroListenerAttached) return;\
+            gyroListenerAttached = true;\
+            window.addEventListener('deviceorientation', handleDeviceOrientation, \{ passive: true \});\
+            window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, \{ passive: true \});\
+        \}\
+\
+        async function enableOrientationSensor(requestUserPermission = false) \{\
+            if (typeof DeviceOrientationEvent === 'undefined') return false;\
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') \{\
+                if (!requestUserPermission) return false;\
+                try \{\
+                    const state = await DeviceOrientationEvent.requestPermission();\
+                    if (state === 'granted') \{\
+                        attachGyroListener();\
+                        return true;\
+                    \}\
+                \} catch (e) \{\}\
+                return false;\
+            \} else \{\
+                attachGyroListener();\
+                return true;\
+            \}\
+        \}\
+\
+        // H\uc0\u7895  tr\u7907  k\'e9o m\'e0n h\'ecnh n\u7873 n \u273 \u7875  xoay g\'f3c nh\'ecn 3D m\u432 \u7907 t m\'e0 (h\u7919 u \'edch khi test tr\'ean PC ho\u7863 c m\'e1y kh\'f4ng c\'f3 Gyro)\
+        let isPanningCamera = false;\
+        let panStartX = 0;\
+        let panStartY = 0;\
+        let panOriginYaw = 0;\
+        let panOriginPitch = 0;\
+\
+        document.body.addEventListener('pointerdown', (e) => \{\
+            if (modalOpen) return;\
+            if (e.target.closest('#catcher-ball, .top-bar, .location-bar, .overlay-modal')) return;\
+            isPanningCamera = true;\
+            panStartX = e.clientX;\
+            panStartY = e.clientY;\
+            panOriginYaw = manualLookYaw;\
+            panOriginPitch = manualLookPitch;\
+        \});\
+\
+        window.addEventListener('pointermove', (e) => \{\
+            if (!isPanningCamera || modalOpen) return;\
+            const dx = e.clientX - panStartX;\
+            const dy = e.clientY - panStartY;\
+            manualLookYaw = Math.max(-110, Math.min(110, panOriginYaw - dx * 0.16));\
+            manualLookPitch = Math.max(-45, Math.min(45, panOriginPitch - dy * 0.12));\
+            renderAllGifts3D();\
+        \});\
+\
+        window.addEventListener('pointerup', () => \{\
+            isPanningCamera = false;\
+        \});\
+\
+        /* =====================================================================\
+           7. CAMERA M\'d4I TR\uc0\u431 \u7900 NG & N\'daT \u272 \u7862 T L\u7840 I T\'c2M\
+        ===================================================================== */\
+        function updateEnvironmentFromCameraFrame() \{\
+            if (!hasCamera || videoElement.readyState < 2) return;\
+            const now = performance.now();\
+            if (now - lastFrameTime < 140) return;\
+            lastFrameTime = now;\
+\
+            try \{\
+                const sampleCanvas = updateEnvironmentFromCameraFrame._canvas || (updateEnvironmentFromCameraFrame._canvas = document.createElement('canvas'));\
+                sampleCanvas.width = 24;\
+                sampleCanvas.height = 18;\
+                const sctx = sampleCanvas.getContext('2d', \{ willReadFrequently: true \});\
+                sctx.drawImage(videoElement, 0, 0, sampleCanvas.width, sampleCanvas.height);\
+                const data = sctx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;\
+\
+                let totalLuma = 0;\
+                const count = data.length / 4;\
+                for (let i = 0; i < data.length; i += 4) \{\
+                    totalLuma += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];\
+                \}\
+                const avgLuma = totalLuma / count;\
+\
+                const brightnessFactor = Math.max(0.86, Math.min(1.16, 0.88 + (avgLuma / 255) * 0.32));\
+                giftsWorld3D.style.filter = `brightness($\{brightnessFactor.toFixed(2)\})`;\
+            \} catch (e) \{\}\
+        \}\
+\
+        async function tryStartCamera(isUserAction = false) \{\
+            if (isUserAction) \{\
+                await enableOrientationSensor(true);\
+            \}\
+\
+            if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) \{\
+                if (isUserAction) \{\
+                    showToast('\uc0\u9888 \u65039  Tr\'ecnh duy\u7879 t ch\u7863 n Cam v\'ec link ch\u432 a c\'f3 HTTPS. \u272 ang d\'f9ng ch\u7871  \u273 \u7897  AR 3D gi\u7843  l\u7853 p!', 4000);\
+                \}\
+                statusBadge.textContent = 'K\'e9o xoay 3D ho\uc0\u7863 c vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0 \u273 \u7875  b\u7855 t!';\
+                return false;\
+            \}\
+\
+            try \{\
+                if (videoElement.srcObject && typeof videoElement.srcObject.getTracks === 'function') \{\
+                    videoElement.srcObject.getTracks().forEach(t => t.stop());\
+                \}\
+\
+                let stream;\
+                try \{\
+                    stream = await navigator.mediaDevices.getUserMedia(\{\
+                        video: \{\
+                            facingMode: \{ ideal: 'environment' \},\
+                            width: \{ ideal: 1280 \},\
+                            height: \{ ideal: 720 \}\
+                        \},\
+                        audio: false\
+                    \});\
+                \} catch (e) \{\
+                    stream = await navigator.mediaDevices.getUserMedia(\{ video: true, audio: false \});\
+                \}\
+\
+                videoElement.srcObject = stream;\
+                videoElement.setAttribute('playsinline', '');\
+                videoElement.setAttribute('webkit-playsinline', '');\
+                await videoElement.play().catch(() => \{\});\
+\
+                hasCamera = true;\
+                document.body.classList.add('cam-active');\
+                camToggleBtn.textContent = '\uc0\u55357 \u56567  Cam B\u7853 t';\
+                camToggleBtn.classList.add('active');\
+                statusBadge.textContent = hasGyro\
+                    ? 'Xoay \uc0\u273 i\u7879 n tho\u7841 i 360\'b0 \u273 \u7875  s\u259 n th\'ednh g\u7847 n \'96 xa!'\
+                    : 'Xoay m\'e1y ho\uc0\u7863 c k\'e9o m\'e0n h\'ecnh 3D \u273 \u7875  s\u259 n qu\'e0!';\
+                if (isUserAction) \{\
+                    showToast('\uc0\u55357 \u56567  \u272 \'e3 k\u7871 t n\u7889 i camera m\'f4i tr\u432 \u7901 ng xung quanh!', 2500);\
+                \}\
+                return true;\
+            \} catch (err) \{\
+                hasCamera = false;\
+                document.body.classList.remove('cam-active');\
+                giftsWorld3D.style.filter = '';\
+                camToggleBtn.textContent = '\uc0\u55357 \u56567  Cam';\
+                camToggleBtn.classList.remove('active');\
+                statusBadge.textContent = 'K\'e9o xoay 3D ho\uc0\u7863 c vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0 \u273 \u7875  b\u7855 t!';\
+                if (isUserAction) \{\
+                    showToast('\uc0\u9888 \u65039  Kh\'f4ng m\u7903  \u273 \u432 \u7907 c Camera (c\u7847 n m\u7903  qua HTTPS & c\u7845 p quy\u7873 n Cam).', 4200);\
+                \}\
+                return false;\
+            \}\
+        \}\
+\
+        recenterBtn.addEventListener('click', () => \{\
+            baseAlpha = null;\
+            baseBeta = null;\
+            currentCameraYaw = 0;\
+            currentCameraPitch = 0;\
+            currentDeviceRoll = 0;\
+            manualLookYaw = 0;\
+            manualLookPitch = 0;\
+            renderAllGifts3D();\
+            detectUserLocation(true);\
+            showToast('\uc0\u55356 \u57263  \u272 \'e3 \u273 \u7863 t l\u7841 i t\'e2m 3D & l\'e0m m\u7899 i v\u7883  tr\'ed!', 2200);\
+        \});\
+\
+        camToggleBtn.addEventListener('click', () => \{\
+            if (!hasCamera) \{\
+                tryStartCamera(true);\
+            \} else \{\
+                showToast('\uc0\u9989  Camera m\'f4i tr\u432 \u7901 ng \u273 ang ho\u7841 t \u273 \u7897 ng!');\
+            \}\
+        \});\
+\
+        /* =====================================================================\
+           8. V\uc0\u7852 T L\'dd N\'c9M C\u7846 U TRONG KH\'d4NG GIAN 3D (T\'cdNH THEO \u272 \u7896  S\'c2U Z & T\u7880  L\u7878  H\u7896 P)\
+        ===================================================================== */\
+        const ballState = \{\
+            mode: 'idle',\
+            x: 0,\
+            y: 0,\
+            vx: 0,\
+            vy: 0,\
+            rotation: 0,\
+            rotSpeed: 0,\
+            scale: 1,\
+            opacity: 1,\
+            lastTime: 0,\
+            samples: [],\
+            targetGift: null\
+        \};\
+\
+        function getBallHomeCenter() \{\
+            return \{\
+                x: window.innerWidth * 0.5,\
+                y: window.innerHeight - 73\
+            \};\
+        \}\
+\
+        function renderBallTransform() \{\
+            ball.style.transform = `translate3d($\{ballState.x.toFixed(1)\}px, $\{ballState.y.toFixed(1)\}px, 0) scale($\{ballState.scale.toFixed(3)\}) rotate($\{ballState.rotation.toFixed(1)\}deg)`;\
+            ball.style.opacity = ballState.opacity.toFixed(2);\
+\
+            const liftProgress = Math.min(1, Math.max(0, -ballState.y / 260));\
+            const shadowScale = 1 - liftProgress * 0.65;\
+            const shadowOpacity = (1 - liftProgress * 0.85) * ballState.opacity;\
+            ballShadow.style.transform = `translate3d($\{(ballState.x * 0.55).toFixed(1)\}px, 0, 0) scale($\{shadowScale.toFixed(3)\})`;\
+            ballShadow.style.opacity = shadowOpacity.toFixed(2);\
+        \}\
+\
+        function findBestAimedGift3D(predictedAngleRad) \{\
+            const home = getBallHomeCenter();\
+            let bestGift = null;\
+            let bestScore = Infinity;\
+\
+            activeGifts.forEach(gift => \{\
+                if (gift.caught || !gift.inFront) return;\
+                const gx = gift.screenX;\
+                const gy = gift.screenY;\
+                const dx = gx - (home.x + ballState.x);\
+                const dy = gy - (home.y + ballState.y);\
+                if (dy > -25) return;\
+\
+                const giftAngle = Math.atan2(dy, dx);\
+                const angleDiff = Math.abs(giftAngle - predictedAngleRad);\
+\
+                // H\uc0\u7897 p \u7903  g\u7847 n (perspectiveScale l\u7899 n) c\'f3 g\'f3c kh\'f3a m\u7909 c ti\'eau r\u7897 ng h\u417 n m\u7897 t ch\'fat so v\u7899 i h\u7897 p \u7903  xa\
+                const angularTolerance = Math.max(0.28, Math.min(0.54, 0.36 * gift.perspectiveScale));\
+                // \uc0\u431 u ti\'ean nh\u7865  h\u7897 p n\u7857 m \u273 \'fang h\u432 \u7899 ng ng\u7855 m v\'e0 kh\'f4ng qu\'e1 xa\
+                const weightedScore = angleDiff + (gift.distanceM * 0.012);\
+\
+                if (angleDiff < angularTolerance && weightedScore < bestScore) \{\
+                    bestScore = weightedScore;\
+                    bestGift = gift;\
+                \}\
+            \});\
+\
+            return bestGift;\
+        \}\
+\
+        function highlightAimedGift(predictedAngleRad, swipeStrength) \{\
+            if (swipeStrength < 0.25) \{\
+                renderAllGifts3D();\
+                return null;\
+            \}\
+            const bestGift = findBestAimedGift3D(predictedAngleRad);\
+            if (bestGift) \{\
+                activeGifts.forEach(g => g.el.classList.remove('locked'));\
+                bestGift.el.classList.add('locked');\
+            \}\
+            return bestGift;\
+        \}\
+\
+        function onPointerDown(e) \{\
+            if (ballState.mode === 'flying' || modalOpen) return;\
+            if (e.cancelable) e.preventDefault();\
+            enableOrientationSensor(true);\
+\
+            const point = e.touches ? e.touches[0] : e;\
+            const now = performance.now();\
+\
+            ballState.mode = 'dragging';\
+            ballState.dragStartX = point.clientX - ballState.x;\
+            ballState.dragStartY = point.clientY - ballState.y;\
+            ballState.samples = [\{ x: point.clientX, y: point.clientY, t: now \}];\
+            ballState.targetGift = null;\
+        \}\
+\
+        function onPointerMove(e) \{\
+            if (ballState.mode !== 'dragging') return;\
+            if (e.cancelable) e.preventDefault();\
+\
+            const point = e.touches ? e.touches[0] : e;\
+            const now = performance.now();\
+\
+            const rawX = point.clientX - ballState.dragStartX;\
+            const rawY = point.clientY - ballState.dragStartY;\
+            ballState.x = Math.max(-170, Math.min(170, rawX));\
+            ballState.y = Math.max(-190, Math.min(55, rawY));\
+            ballState.scale = 1 + Math.min(0.12, Math.max(-0.12, -ballState.y / 900));\
+            ballState.rotation = ballState.x * 0.25;\
+\
+            ballState.samples.push(\{ x: point.clientX, y: point.clientY, t: now \});\
+            while (ballState.samples.length > 2 && now - ballState.samples[0].t > 110) \{\
+                ballState.samples.shift();\
+            \}\
+\
+            if (ballState.samples.length >= 2) \{\
+                const first = ballState.samples[0];\
+                const last = ballState.samples[ballState.samples.length - 1];\
+                const dt = Math.max(8, last.t - first.t);\
+                const vx = (last.x - first.x) / dt;\
+                const vy = (last.y - first.y) / dt;\
+                const speed = Math.hypot(vx, vy);\
+                if (vy < -0.15) \{\
+                    highlightAimedGift(Math.atan2(vy, vx), speed);\
+                \}\
+            \}\
+        \}\
+\
+        function onPointerUp(e) \{\
+            if (ballState.mode !== 'dragging') return;\
+\
+            const now = performance.now();\
+            while (ballState.samples.length > 2 && now - ballState.samples[0].t > 120) \{\
+                ballState.samples.shift();\
+            \}\
+\
+            let vx = 0;\
+            let vy = 0;\
+            if (ballState.samples.length >= 2) \{\
+                const first = ballState.samples[0];\
+                const last = ballState.samples[ballState.samples.length - 1];\
+                const dt = Math.max(10, last.t - first.t);\
+                vx = (last.x - first.x) / dt;\
+                vy = (last.y - first.y) / dt;\
+            \}\
+\
+            const isValidThrow = (vy < -0.28) || (ballState.y < -65 && vy <= 0.05);\
+\
+            if (isValidThrow) \{\
+                launchBall(vx, vy);\
+            \} else \{\
+                ballState.mode = 'returning';\
+            \}\
+        \}\
+\
+        function launchBall(rawVx, rawVy) \{\
+            ballState.mode = 'flying';\
+\
+            const clampedVy = Math.min(-0.78, Math.max(-2.15, rawVy * 1.18));\
+            const clampedVx = Math.max(-1.45, Math.min(1.45, rawVx * 1.15));\
+\
+            ballState.vx = clampedVx * 1000;\
+            ballState.vy = clampedVy * 1000;\
+            ballState.rotSpeed = (clampedVx >= 0 ? 1 : -1) * (580 + Math.abs(clampedVx) * 420);\
+\
+            const throwAngle = Math.atan2(ballState.vy, ballState.vx);\
+            ballState.targetGift = findBestAimedGift3D(throwAngle);\
+        \}\
+\
+        function stepPhysics(now) \{\
+            if (!ballState.lastTime) ballState.lastTime = now;\
+            const dt = Math.min(0.033, (now - ballState.lastTime) / 1000);\
+            ballState.lastTime = now;\
+\
+            if (ballState.mode === 'returning') \{\
+                const spring = 1 - Math.pow(0.0008, dt);\
+                ballState.x += (0 - ballState.x) * spring;\
+                ballState.y += (0 - ballState.y) * spring;\
+                ballState.rotation += (0 - ballState.rotation) * spring;\
+                ballState.scale += (1 - ballState.scale) * spring;\
+                ballState.opacity += (1 - ballState.opacity) * spring;\
+\
+                if (Math.hypot(ballState.x, ballState.y) < 0.6) \{\
+                    ballState.x = 0;\
+                    ballState.y = 0;\
+                    ballState.rotation = 0;\
+                    ballState.scale = 1;\
+                    ballState.opacity = 1;\
+                    ballState.mode = 'idle';\
+                \}\
+            \} else if (ballState.mode === 'flying') \{\
+                const home = getBallHomeCenter();\
+\
+                ballState.vy += 680 * dt;\
+\
+                if (ballState.targetGift && !ballState.targetGift.caught && ballState.targetGift.inFront) \{\
+                    const targetX = ballState.targetGift.screenX;\
+                    const targetY = ballState.targetGift.screenY;\
+                    const curX = home.x + ballState.x;\
+                    const curY = home.y + ballState.y;\
+\
+                    const dy = targetY - curY;\
+                    if (dy < -10) \{\
+                        const estTime = Math.max(0.08, dy / Math.min(-240, ballState.vy));\
+                        const desiredVx = (targetX - curX) / estTime;\
+                        const steer = 1 - Math.pow(0.001, dt);\
+                        // H\uc0\u7897 p g\u7847 n h\u7895  tr\u7907  d\u7851 n h\u432 \u7899 ng t\u7921  nhi\'ean h\u417 n h\u7897 p \u7903  r\u7845 t xa\
+                        const depthAssist = Math.max(0.45, Math.min(0.75, 0.65 * ballState.targetGift.perspectiveScale));\
+                        ballState.vx += (desiredVx - ballState.vx) * steer * depthAssist;\
+                    \}\
+                \}\
+\
+                ballState.x += ballState.vx * dt;\
+                ballState.y += ballState.vy * dt;\
+                ballState.rotation += ballState.rotSpeed * dt;\
+\
+                // Thu nh\uc0\u7887  qu\u7843  c\u7847 u khi bay s\'e2u v\'e0o kh\'f4ng gian 3D (t\u432 \u417 ng \u7913 ng \u273 \u7897  s\'e2u h\u7897 p m\u7909 c ti\'eau)\
+                const targetScaleAtImpact = ballState.targetGift\
+                    ? Math.max(0.28, Math.min(0.72, ballState.targetGift.perspectiveScale * 0.55))\
+                    : 0.42;\
+                const depthRatio = Math.min(1, Math.max(0, -ballState.y / (window.innerHeight * 0.62)));\
+                ballState.scale = 1 - depthRatio * (1 - targetScaleAtImpact);\
+\
+                const curScreenX = home.x + ballState.x;\
+                const curScreenY = home.y + ballState.y;\
+\
+                let hitGift = null;\
+                let minScore = Infinity;\
+\
+                activeGifts.forEach(gift => \{\
+                    if (gift.caught || !gift.inFront) return;\
+                    const gx = gift.screenX;\
+                    const gy = gift.screenY;\
+                    const dist = Math.hypot(curScreenX - gx, curScreenY - gy);\
+\
+                    // B\'e1n k\'ednh va ch\uc0\u7841 m thay \u273 \u7893 i t\u7927  l\u7879  thu\u7853 n v\u7899 i \u273 \u7897  g\u7847 n - xa c\u7911 a h\u7897 p 3D\
+                    if (dist < gift.hitRadiusPx) \{\
+                        // \uc0\u431 u ti\'ean h\u7897 p \u7903  g\u7847 n h\u417 n n\u7871 u 2 h\u7897 p ch\u7891 ng chi\u7871 u g\u7847 n nhau\
+                        const score = dist + gift.distanceM * 3;\
+                        if (score < minScore) \{\
+                            minScore = score;\
+                            hitGift = \{ gift, x: gx, y: gy \};\
+                        \}\
+                    \}\
+                \});\
+\
+                if (hitGift) \{\
+                    ballState.mode = 'idle';\
+                    ballState.x = 0;\
+                    ballState.y = 0;\
+                    ballState.rotation = 0;\
+                    ballState.scale = 1;\
+                    ballState.opacity = 0;\
+                    renderBallTransform();\
+                    handleCatchSuccess(hitGift.gift, hitGift.x, hitGift.y);\
+                \} else if (\
+                    curScreenY < -60 ||\
+                    curScreenX < -60 ||\
+                    curScreenX > window.innerWidth + 60 ||\
+                    (ballState.vy > 220 && ballState.y > -40)\
+                ) \{\
+                    statusBadge.textContent = 'Su\'fdt tr\'fang! H\uc0\u7897 p \u7903  xa nh\u7887  h\u417 n \'97 h\'e3y ng\u7855 m chu\u7849 n nh\'e9';\
+                    ballState.x = 0;\
+                    ballState.y = 35;\
+                    ballState.rotation = 0;\
+                    ballState.scale = 0.6;\
+                    ballState.opacity = 0.2;\
+                    ballState.mode = 'returning';\
+                    setTimeout(() => \{\
+                        if (!modalOpen) \{\
+                            statusBadge.textContent = hasCamera\
+                                ? 'Camera \uc0\u273 \'e3 b\u7853 t! Vu\u7889 t c\u7847 u b\u7855 t qu\'e0 3D'\
+                                : 'K\'e9o xoay 3D ho\uc0\u7863 c vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0 \u273 \u7875  b\u7855 t!';\
+                        \}\
+                    \}, 1400);\
+                \}\
+            \}\
+\
+            updateEnvironmentFromCameraFrame();\
+            renderBallTransform();\
+            requestAnimationFrame(stepPhysics);\
+        \}\
+\
+        function handleCatchSuccess(gift, x, y) \{\
+            gift.caught = true;\
+            caughtCount += 1;\
+            renderAllGifts3D();\
+            updateGiftCountUI();\
+            statusBadge.textContent = `\uc0\u55356 \u57225  \u272 \'e3 b\u7855 t \u273 \u432 \u7907 c $\{caughtCount\} h\u7897 p qu\'e0!`;\
+\
+            if (navigator.vibrate) \{\
+                navigator.vibrate([70, 40, 140]);\
+            \}\
+\
+            triggerFireworks(x, y);\
+\
+            const randomVoucher = VOUCHERS[Math.floor(Math.random() * VOUCHERS.length)];\
+            const validMinutes = CONFIG.VOUCHER_VALID_MINUTES;\
+            const now = Date.now();\
+            const newCaughtItem = \{\
+                uid: `v-$\{now\}-$\{Math.random().toString(36).slice(2, 6)\}`,\
+                code: randomVoucher.code,\
+                desc: randomVoucher.desc,\
+                giftName: gift.label.replace(/[\uc0\u10024 \u55356 \u57217 \u9889 \u55357 \u56462 \u55357 \u56613 ]/g, '').trim(),\
+                distanceM: gift.distanceM,\
+                locationName: currentUserLocation.name,\
+                caughtAt: now,\
+                validMinutes,\
+                expiresAt: now + validMinutes * 60 * 1000\
+            \};\
+\
+            caughtVouchers.unshift(newCaughtItem);\
+            saveCaughtVouchers();\
+            activeModalVoucherId = newCaughtItem.uid;\
+\
+            rewardSubtitle.textContent = `B\uc0\u7841 n v\u7915 a m\u7903  "$\{newCaughtItem.giftName\}" \u7903  kho\u7843 ng c\'e1ch $\{gift.distanceM.toFixed(1)\}m`;\
+            voucherCodeText.textContent = newCaughtItem.code;\
+            voucherTitle.textContent = newCaughtItem.desc;\
+            voucherLocTag.textContent = `\uc0\u55357 \u56525  B\u7855 t \u273 \u432 \u7907 c t\u7841 i: $\{newCaughtItem.locationName\}`;\
+            updateVoucherTimersUI();\
+\
+            setTimeout(() => \{\
+                respawnSingleGift(gift);\
+            \}, 1200);\
+\
+            setTimeout(() => \{\
+                modalOpen = true;\
+                rewardModal.classList.add('show');\
+            \}, 620);\
+        \}\
+\
+        ball.addEventListener('touchstart', onPointerDown, \{ passive: false \});\
+        window.addEventListener('touchmove', onPointerMove, \{ passive: false \});\
+        window.addEventListener('touchend', onPointerUp);\
+        window.addEventListener('touchcancel', onPointerUp);\
+\
+        ball.addEventListener('mousedown', onPointerDown);\
+        window.addEventListener('mousemove', onPointerMove);\
+        window.addEventListener('mouseup', onPointerUp);\
+\
+        saveVoucherBtn.addEventListener('click', () => \{\
+            const code = voucherCodeText.textContent;\
+            if (navigator.clipboard) \{\
+                navigator.clipboard.writeText(code).catch(() => \{\});\
+            \}\
+            showToast(`\uc0\u9989  \u272 \'e3 ch\'e9p m\'e3 "$\{code\}"! Ch\u7909 p m\'e0n h\'ecnh \u273 \u7875  l\u432 u ngay!`, 3200);\
+        \});\
+\
+        playAgainBtn.addEventListener('click', () => \{\
+            rewardModal.classList.remove('show');\
+            modalOpen = false;\
+            ballState.x = 0;\
+            ballState.y = 30;\
+            ballState.scale = 0.7;\
+            ballState.opacity = 0.3;\
+            ballState.mode = 'returning';\
+            statusBadge.textContent = hasCamera\
+                ? 'Camera \uc0\u273 \'e3 b\u7853 t! Vu\u7889 t c\u7847 u b\u7855 t qu\'e0 3D'\
+                : 'K\'e9o xoay 3D ho\uc0\u7863 c vu\u7889 t c\u7847 u h\u432 \u7899 ng v\u7873  h\u7897 p qu\'e0 \u273 \u7875  b\u7855 t!';\
+        \});\
+\
+        /* =====================================================================\
+           9. HI\uc0\u7878 U \u7912 NG PH\'c1O HOA & KH\u7902 I T\u7840 O \u7912 NG D\u7908 NG\
+        ===================================================================== */\
+        const canvas = document.getElementById('fx-canvas');\
+        const ctx = canvas.getContext('2d');\
+        let particles = [];\
+\
+        function resizeCanvas() \{\
+            canvas.width = window.innerWidth;\
+            canvas.height = window.innerHeight;\
+            renderAllGifts3D();\
+        \}\
+        window.addEventListener('resize', resizeCanvas);\
+        resizeCanvas();\
+\
+        function triggerFireworks(originX, originY) \{\
+            const colors = ['#009639', '#2CE671', '#FFD700', '#FFFFFF', '#00FF88'];\
+            for (let i = 0; i < 85; i++) \{\
+                const angle = Math.random() * Math.PI * 2;\
+                const speed = 2 + Math.random() * 8;\
+                particles.push(\{\
+                    x: originX,\
+                    y: originY,\
+                    vx: Math.cos(angle) * speed,\
+                    vy: Math.sin(angle) * speed - 2,\
+                    size: 4 + Math.random() * 6,\
+                    color: colors[Math.floor(Math.random() * colors.length)],\
+                    alpha: 1,\
+                    decay: 0.015 + Math.random() * 0.015\
+                \});\
+            \}\
+            requestAnimationFrame(updateParticles);\
+        \}\
+\
+        function updateParticles() \{\
+            ctx.clearRect(0, 0, canvas.width, canvas.height);\
+            for (let i = particles.length - 1; i >= 0; i--) \{\
+                const p = particles[i];\
+                p.x += p.vx;\
+                p.y += p.vy;\
+                p.vy += 0.15;\
+                p.alpha -= p.decay;\
+\
+                if (p.alpha <= 0) \{\
+                    particles.splice(i, 1);\
+                    continue;\
+                \}\
+\
+                ctx.save();\
+                ctx.globalAlpha = p.alpha;\
+                ctx.fillStyle = p.color;\
+                ctx.beginPath();\
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);\
+                ctx.fill();\
+                ctx.restore();\
+            \}\
+\
+            if (particles.length > 0) \{\
+                requestAnimationFrame(updateParticles);\
+            \}\
+        \}\
+\
+        window.addEventListener('DOMContentLoaded', () => \{\
+            loadCaughtVouchers();\
+            initGifts();\
+            detectUserLocation(false);\
+            enableOrientationSensor(false);\
+            requestAnimationFrame(stepPhysics);\
+            setTimeout(() => \{\
+                tryStartCamera(false);\
+            \}, 120);\
+        \});\
+    </script>\
+</body>\
+</html>\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f1\fs24 \cf0 \cb1 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 \
+\
+      \
+}
